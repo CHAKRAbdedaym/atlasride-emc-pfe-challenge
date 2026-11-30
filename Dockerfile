@@ -24,9 +24,9 @@ COPY composer.json composer.lock symfony.lock ./
 RUN composer install --no-dev --no-scripts --no-interaction --prefer-dist --optimize-autoloader
 COPY . .
 COPY --from=frontend /build/public/assets ./public/assets
-COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
-COPY docker/php.ini /usr/local/etc/php/conf.d/atlasride.ini
-RUN composer dump-autoload --no-dev --optimize --no-scripts && mkdir -p var && chown -R www-data:www-data var && chmod +x docker/entrypoint.sh
+RUN cp docker/apache.conf /etc/apache2/sites-available/000-default.conf \
+    && cp docker/php.ini /usr/local/etc/php/conf.d/atlasride.ini \
+    && composer dump-autoload --no-dev --optimize --no-scripts && mkdir -p var && chown -R www-data:www-data var && chmod +x docker/entrypoint.sh
 ENTRYPOINT ["/var/www/html/docker/entrypoint.sh"]
 CMD ["apache2-foreground"]
 

@@ -28,6 +28,14 @@ final class AccessTest extends WebTestCase
         self::assertResponseRedirects('/connexion');
     }
 
+    public function testBudgetWithoutCitiesUsesDisplayedWholeTripPrice(): void
+    {
+        $client = self::createClient();
+        $client->request('GET', '/trajets?max_price=70');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount(3, '.cards .card');
+    }
+
     public function testObjectAuthorizationAndAdminRole(): void
     {
         $client = self::createClient();

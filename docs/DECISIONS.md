@@ -37,3 +37,11 @@ La validation Composer stricte a détecté l'absence de nom/description du proje
 Le scan de tous les objets Git a détecté APP_SECRET dans `.env.dev`, généré automatiquement par la recette Symfony au premier commit. Cette valeur de développement a été retirée de la configuration actuelle et le secret local remplacé par un nouveau secret aléatoire non versionné. Le runtime Docker utilise déjà un secret indépendant, créé au démarrage et persisté hors Git. Aucun secret de production ni clé d'API externe n'a été utilisé.
 
 L'ancien commit conserve nécessairement cette valeur retirée : l'effacer exigerait une réécriture publiée, explicitement interdite par la mission. L'historique est donc conservé et l'incident documenté, sans prétendre que tous les anciens commits étaient dépourvus de cette valeur. Le scanner reconnaît uniquement son empreinte SHA-256 exacte dans ce fichier historique ; toute autre détection reste bloquante. La valeur elle-même n'est pas recopiée dans les nouveaux documents ni dans l'archive de traces.
+
+## 2026-11-30 — revue finale des validations
+
+L'adresse email est bornée à 180 caractères par Validator, comme sa colonne SQL, pour transformer une saisie excessive en erreur de formulaire plutôt qu'en erreur SQL. Les trajets publiés utilisent de 2 à 8 villes distinctes avec horaires strictement croissants ; ces limites, déjà appliquées dans TripPublisher, sont conservées pour rendre l'itinéraire et les portions sans ambiguïté.
+
+## 2026-11-30 — cohérence du filtre de budget
+
+La relecture de la requête a montré qu'en l'absence de villes saisies, un budget pouvait être comparé à une portion courte alors que la carte affichait le trajet complet. La recherche utilise désormais la première étape si le départ est omis, et la dernière si l'arrivée est omise. Le budget et la date portent ainsi sur la portion réellement affichée. Un test HTTP contrôle le cas sans villes avec budget 70 MAD : seuls les trois trajets complets éligibles des fixtures sont retournés.

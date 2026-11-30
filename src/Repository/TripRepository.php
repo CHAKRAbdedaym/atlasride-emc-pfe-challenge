@@ -22,9 +22,13 @@ final class TripRepository
         $qb->join('t.stops', 'start')->andWhere('start.position = 0')->andWhere('start.departsAt > :now');
         if ($from) {
             $qb->andWhere('IDENTITY(s.city) = :from')->setParameter('from', $from);
+        } else {
+            $qb->andWhere('s.position = 0');
         }
         if ($to) {
             $qb->andWhere('IDENTITY(e.city) = :to')->setParameter('to', $to);
+        } else {
+            $qb->andWhere('e.position = (SELECT MAX(terminal.position) FROM App\\Entity\\TripStop terminal WHERE terminal.trip = t)');
         }
         if ($date) {
             $start = \DateTimeImmutable::createFromFormat('!Y-m-d', $date, new \DateTimeZone('Africa/Casablanca'));

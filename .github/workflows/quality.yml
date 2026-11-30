@@ -20,12 +20,15 @@ jobs:
       DATABASE_URL: 'mysql://root:ci-disposable-only@127.0.0.1:3306/atlasride?serverVersion=8.0.46&charset=utf8mb4'
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
           extensions: pdo_mysql, intl, mbstring, xml, zip
           coverage: none
       - run: composer install --no-interaction --prefer-dist
+      - run: python3 bin/check-secrets.py
       - run: composer validate --strict
       - run: composer audit
       - run: php bin/console doctrine:migrations:migrate --no-interaction
