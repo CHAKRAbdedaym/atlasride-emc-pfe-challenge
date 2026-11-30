@@ -65,6 +65,6 @@ final class SeatAvailabilityTest extends TestCase
     public function testInvalidPortionIsRejected(): void
     {
         $this->expectException(\DomainException::class);
-        (new SeatAvailability())->between($this->trip(),[],2,1);
+        (new SeatAvailability())->between($this->trip(), [], 2, 1);
     }
 }

@@ -239,6 +239,33 @@ final class BusinessTest extends KernelTestCase
         self::getContainer()->get(ReviewService::class)->submit($b->id, $t->driver, $rating, 'Texte');
     }
 
+    public function testUsedVehicleCannotBeChanged(): void
+    {
+        $t = $this->trip();
+        $submitted = clone $t->vehicle;
+        $submitted->seats = 1;
+        $this->expectException(\DomainException::class);
+        self::getContainer()->get(\App\Service\VehicleService::class)->save($t->driver, $submitted, $t->vehicle->id);
+    }
+
+    public function testDriverCannotCancelAfterDeparture(): void
+    {
+        $t = $this->trip();
+        $t->stops->first()->departsAt = new \DateTimeImmutable('-1 minute');
+        $this->em->flush();
+        $this->expectException(\DomainException::class);
+        self::getContainer()->get(TripService::class)->transition($t->id, $t->driver, 'cancel');
+    }
+
+    public function testDuplicateCancellationCannotRefundTwice(): void
+    {
+        $b = $this->reserve();
+        self::getContainer()->get(BookingService::class)->cancel($b->id, $b->passenger);
+        self::assertSame('refunded', $b->payment->status);
+        $this->expectException(\DomainException::class);
+        self::getContainer()->get(BookingService::class)->cancel($b->id, $b->passenger);
+    }
+
     public function testGenuinelyCompetingMySqlTransactionsCannotOverbook(): void
     {
         $t = $this->trip();
@@ -283,7 +310,7 @@ final class BusinessTest extends KernelTestCase
             }
             sort($results);
             self::assertSame(['capacity_rejected', 'confirmed'], $results);
-            self::assertSame(1,(int) $conn->fetchOne("SELECT SUM(quantity) FROM booking WHERE trip_id=? AND status='confirmed' AND departure_stop_id=?",[$t->id, $t->stops->get(1)->id]));
+            self::assertSame(1, (int) $conn->fetchOne("SELECT SUM(quantity) FROM booking WHERE trip_id=? AND status='confirmed' AND departure_stop_id=?", [$t->id, $t->stops->get(1)->id]));
         } finally {
             if ($conn->isTransactionActive()) {
                 $conn->rollBack();

@@ -138,9 +138,9 @@ final class DriverController extends AbstractController
         }
         try {
             $vehicles->delete($this->getUser(), $v->id);
-            $this->addFlash('success','Véhicule supprimé.');
+            $this->addFlash('success', 'Véhicule supprimé.');
         } catch (\DomainException $e) {
-            $this->addFlash('error',$e->getMessage());
+            $this->addFlash('error', $e->getMessage());
         }
 
         return $this->redirectToRoute('dashboard');

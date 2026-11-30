@@ -139,7 +139,7 @@ final class RoutePlanner
             ftruncate($handle, 0);
             fwrite($handle, (string) microtime(true));
             fflush($handle);
-            flock($handle,LOCK_UN);
+            flock($handle, LOCK_UN);
             fclose($handle);
         }
     }

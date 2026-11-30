@@ -40,7 +40,7 @@ final class AdminController extends AbstractController
         $qb = $em->createQueryBuilder()->select('e')->from(self::TYPES[$type], 'e');
         if ($q) {
             $field = match ($type) {
-                'users' => 'email','cities' => 'name','vehicles' => 'model','reviews' => 'comment',default => 'status'
+                'users' => 'email','cities' => 'name','vehicles' => 'model','reviews' => 'comment',default => 'status',
             };
             $qb->where('e.'.$field.' LIKE :q')->setParameter('q', '%'.$q.'%');
         }
@@ -170,12 +170,12 @@ final class AdminController extends AbstractController
             throw $this->createAccessDeniedException();
         }
         try {
-            $service->cancel($booking->id,$this->getUser());
-            $this->addFlash('success','Réservation remboursée (simulation).');
+            $service->cancel($booking->id, $this->getUser());
+            $this->addFlash('success', 'Réservation remboursée (simulation).');
         } catch (\DomainException $e) {
-            $this->addFlash('error',$e->getMessage());
+            $this->addFlash('error', $e->getMessage());
         }
 
-        return $this->redirectToRoute('admin_list',['type' => 'bookings']);
+        return $this->redirectToRoute('admin_list', ['type' => 'bookings']);
     }
 }
