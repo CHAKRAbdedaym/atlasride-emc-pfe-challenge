@@ -1,0 +1,10 @@
+.git
+vendor
+node_modules
+var
+.env.local
+.env.*.local
+.env.docker
+test-results
+playwright-report
+docs/screenshots
