@@ -31,3 +31,9 @@ Le miroir Debian a servi des métadonnées signées environ 20 minutes dans le f
 Deux nouveaux tests « trajet fermé » ont révélé une erreur du helper de test : après fermeture du trajet cible, il recherchait à nouveau le premier trajet publié et réservait donc un autre trajet. La correction transmet explicitement l'identifiant du trajet fermé au service. Le résultat de cette première suite élargie n'est pas présenté comme une réussite ; les tests sont relancés après correction.
 
 La validation Composer stricte a détecté l'absence de nom/description du projet et un lock désynchronisé après leur ajout : métadonnées ajoutées, lock actualisé sans mise à niveau arbitraire. Le premier PDF débordait sur une deuxième page : composition revue et contrôle `pdfinfo` jusqu'à obtenir exactement une page.
+
+## 2026-11-30 — secret de développement du squelette découvert au scan
+
+Le scan de tous les objets Git a détecté APP_SECRET dans `.env.dev`, généré automatiquement par la recette Symfony au premier commit. Cette valeur de développement a été retirée de la configuration actuelle et le secret local remplacé par un nouveau secret aléatoire non versionné. Le runtime Docker utilise déjà un secret indépendant, créé au démarrage et persisté hors Git. Aucun secret de production ni clé d'API externe n'a été utilisé.
+
+L'ancien commit conserve nécessairement cette valeur retirée : l'effacer exigerait une réécriture publiée, explicitement interdite par la mission. L'historique est donc conservé et l'incident documenté, sans prétendre que tous les anciens commits étaient dépourvus de cette valeur. Le scanner reconnaît uniquement son empreinte SHA-256 exacte dans ce fichier historique ; toute autre détection reste bloquante. La valeur elle-même n'est pas recopiée dans les nouveaux documents ni dans l'archive de traces.

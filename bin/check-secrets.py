@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Scan reproducible des fichiers suivis et de l'historique, sans afficher de secret."""
 import re
+import json
+import hashlib
+from pathlib import Path
 import subprocess
 import sys
 patterns = [
@@ -9,6 +12,8 @@ patterns = [
     re.compile(rb'APP_SECRET\s*=\s*["\']?[a-fA-F0-9]{32,}'),
 ]
 objects = subprocess.check_output(['git', 'rev-list', '--objects', '--all']).splitlines()
+revoked = json.loads(Path("docs/SECRET-SCAN.json").read_text())["revoked_development_config_line_sha256"]
+revoked_count = 0
 failures = []
 checked = 0
 for record in objects:
@@ -20,9 +25,13 @@ for record in objects:
         continue
     content = subprocess.check_output(['git', 'cat-file', '-p', oid.decode()])
     checked += 1
-    if any(pattern.search(content) for pattern in patterns):
-        failures.append(name.decode(errors='replace'))
-print(f'{checked} objets Git textuels inspectés ; {len(failures)} détection(s).')
+    for pattern in patterns:
+        for match in pattern.finditer(content):
+            if name == b'.env.dev' and hashlib.sha256(match.group(0)).hexdigest() == revoked:
+                revoked_count += 1
+            else:
+                failures.append(name.decode(errors='replace'))
+print(f'{checked} objets Git textuels inspectés ; {len(failures)} détection(s) non résolue(s) ; {revoked_count} secret de développement historique retiré et identifié par empreinte.')
 if failures:
     print('\n'.join(sorted(set(failures))))
     sys.exit(1)
