@@ -68,7 +68,7 @@ final class BookingController extends AbstractController
     public function review(Booking $booking, Request $r, ReviewService $reviews): Response
     {
         $this->authorize($booking);
-        $form = $this->createFormBuilder()->add('rating', IntegerType::class, ['label' => 'Note sur 5', 'attr' => ['min' => 1, 'max' => 5], 'constraints' => [new Assert\Range(min: 1, max: 5)]])->add('comment', TextareaType::class, ['label' => 'Votre expérience', 'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 1000)]])->getForm();
+        $form = $this->createFormBuilder()->add('rating', IntegerType::class, ['label' => 'Note sur 5', 'attr' => ['min' => 1, 'max' => 5], 'constraints' => [new Assert\NotNull(), new Assert\Range(min: 1, max: 5)]])->add('comment', TextareaType::class, ['label' => 'Votre expérience', 'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 1000)]])->getForm();
         $form->handleRequest($r);
         if ($form->isSubmitted() && $form->isValid()) {
             try {

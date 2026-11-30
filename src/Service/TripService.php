@@ -7,11 +7,10 @@ namespace App\Service;
 use App\Entity\Trip;
 use App\Entity\User;
 use App\Repository\BookingRepository;
-use Doctrine\ORM\EntityManagerInterface;
 
 final class TripService
 {
-    public function __construct(private EntityManagerInterface $em, private TripTransaction $transactions, private BookingRepository $bookings, private BookingService $bookingService)
+    public function __construct(private TripTransaction $transactions, private BookingRepository $bookings, private BookingService $bookingService)
     {
     }
 

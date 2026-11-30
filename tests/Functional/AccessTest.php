@@ -60,6 +60,30 @@ final class AccessTest extends WebTestCase
         self::assertSame($count, $em->getRepository(\App\Entity\City::class)->count([]));
     }
 
+    public function testMissingCityCoordinatesReturnValidationErrors(): void
+    {
+        $client = self::createClient();
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $client->loginUser($em->getRepository(User::class)->findOneBy(['email' => 'admin@atlasride.example']));
+        $crawler = $client->request('GET', '/admin/cities/new');
+        $client->submit($crawler->selectButton('Enregistrer →')->form(['form[name]' => 'Dakhla', 'form[latitude]' => '', 'form[longitude]' => '']));
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorExists('.error-list');
+    }
+
+    public function testMissingReviewRatingReturnsValidationError(): void
+    {
+        $client = self::createClient();
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $trip = $em->getRepository(Trip::class)->findOneBy(['status' => 'completed']);
+        $booking = $em->getRepository(Booking::class)->findOneBy(['trip' => $trip]);
+        $client->loginUser($trip->driver);
+        $crawler = $client->request('GET', '/booking/'.$booking->id.'/review');
+        $client->submit($crawler->selectButton('Publier mon avis →')->form(['form[rating]' => '', 'form[comment]' => 'Trajet agréable']));
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorExists('.error-list');
+    }
+
     public function testBudgetWithoutCitiesUsesDisplayedWholeTripPrice(): void
     {
         $client = self::createClient();
