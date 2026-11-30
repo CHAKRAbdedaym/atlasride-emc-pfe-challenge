@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="phpunit.dist.xml" tests="44" assertions="161" errors="0" failures="0" skipped="0" time="289.109469">
+    <testsuite name="Project Test Suite" tests="44" assertions="161" errors="0" failures="0" skipped="0" time="289.109469">
+      <testsuite name="App\Tests\Functional\AccessTest" file="tests/Functional/AccessTest.php" tests="4" assertions="30" errors="0" failures="0" skipped="0" time="20.778755">
+        <testcase name="testPublicPagesAndAnonymousProtection" file="tests/Functional/AccessTest.php" line="17" class="App\Tests\Functional\AccessTest" classname="App.Tests.Functional.AccessTest" assertions="7" time="11.822948"/>
+        <testcase name="testObjectAuthorizationAndAdminRole" file="tests/Functional/AccessTest.php" line="31" class="App\Tests\Functional\AccessTest" classname="App.Tests.Functional.AccessTest" assertions="8" time="1.554690"/>
+        <testcase name="testLoginAndBookingWorkflowWithCsrf" file="tests/Functional/AccessTest.php" line="52" class="App\Tests\Functional\AccessTest" classname="App.Tests.Functional.AccessTest" assertions="10" time="5.690382"/>
+        <testcase name="testRegistrationValidationAndProfile" file="tests/Functional/AccessTest.php" line="80" class="App\Tests\Functional\AccessTest" classname="App.Tests.Functional.AccessTest" assertions="5" time="1.710736"/>
+      </testsuite>
+      <testsuite name="App\Tests\Integration\BusinessTest" file="tests/Integration/BusinessTest.php" tests="31" assertions="113" errors="0" failures="0" skipped="0" time="267.658824">
+        <testcase name="testReservationPaymentAndPassengerCancellationAreAtomic" file="tests/Integration/BusinessTest.php" line="51" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="7" time="9.477437"/>
+        <testcase name="testNonOverlappingBookingCanReuseAllSeats" file="tests/Integration/BusinessTest.php" line="63" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="4" time="10.646466"/>
+        <testcase name="testInsufficientCapacityRollsBackBookingAndPayment" file="tests/Integration/BusinessTest.php" line="72" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="6.138414"/>
+        <testsuite name="App\Tests\Integration\BusinessTest::testInvalidRequests" tests="6" assertions="18" errors="0" failures="0" skipped="0" time="47.200361">
+          <testcase name="testInvalidRequests with data set #0" file="tests/Integration/BusinessTest.php" line="85" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="7.104160"/>
+          <testcase name="testInvalidRequests with data set #1" file="tests/Integration/BusinessTest.php" line="85" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="8.253393"/>
+          <testcase name="testInvalidRequests with data set #2" file="tests/Integration/BusinessTest.php" line="85" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="7.832322"/>
+          <testcase name="testInvalidRequests with data set #3" file="tests/Integration/BusinessTest.php" line="85" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="8.206893"/>
+          <testcase name="testInvalidRequests with data set #4" file="tests/Integration/BusinessTest.php" line="85" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="9.425357"/>
+          <testcase name="testInvalidRequests with data set #5" file="tests/Integration/BusinessTest.php" line="85" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="6.378235"/>
+        </testsuite>
+        <testcase name="testStopsFromAnotherTripAreRejected" file="tests/Integration/BusinessTest.php" line="92" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="7.040095"/>
+        <testcase name="testSelfBookingIsRejected" file="tests/Integration/BusinessTest.php" line="100" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="6.302216"/>
+        <testcase name="testDriverCancellationRefundsEveryConfirmedBooking" file="tests/Integration/BusinessTest.php" line="107" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="6" time="11.034781"/>
+        <testcase name="testPassengerCannotCancelSomeoneElseBooking" file="tests/Integration/BusinessTest.php" line="119" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="7.148098"/>
+        <testcase name="testDriverCannotModifyBookedTrip" file="tests/Integration/BusinessTest.php" line="126" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="6.594650"/>
+        <testcase name="testReviewBeforeCompletionIsRejected" file="tests/Integration/BusinessTest.php" line="133" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="6.579369"/>
+        <testcase name="testBothParticipantsCanReviewAfterCompletion" file="tests/Integration/BusinessTest.php" line="140" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="5" time="9.207109"/>
+        <testcase name="testDuplicateReviewIsRejected" file="tests/Integration/BusinessTest.php" line="155" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="6.245507"/>
+        <testsuite name="App\Tests\Integration\BusinessTest::testClosedOrDepartedTripCannotBeBooked" tests="3" assertions="9" errors="0" failures="0" skipped="0" time="22.094132">
+          <testcase name="testClosedOrDepartedTripCannotBeBooked with data set #0" file="tests/Integration/BusinessTest.php" line="169" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="8.049548"/>
+          <testcase name="testClosedOrDepartedTripCannotBeBooked with data set #1" file="tests/Integration/BusinessTest.php" line="169" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="9.115586"/>
+          <testcase name="testClosedOrDepartedTripCannotBeBooked with data set #2" file="tests/Integration/BusinessTest.php" line="169" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="4.928998"/>
+        </testsuite>
+        <testcase name="testPassengerCancellationAfterBoardingIsRejected" file="tests/Integration/BusinessTest.php" line="184" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="6.990992"/>
+        <testcase name="testPrematureCompletionIsRejected" file="tests/Integration/BusinessTest.php" line="193" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="6.274216"/>
+        <testcase name="testUnauthorizedDriverCancellationIsRejected" file="tests/Integration/BusinessTest.php" line="200" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="7.291130"/>
+        <testcase name="testCancelledBookingCannotReviewCompletedTrip" file="tests/Integration/BusinessTest.php" line="207" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="13.562729"/>
+        <testcase name="testOutsiderCannotReview" file="tests/Integration/BusinessTest.php" line="220" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="12.030031"/>
+        <testsuite name="App\Tests\Integration\BusinessTest::testRatingConstraints" tests="2" assertions="6" errors="0" failures="0" skipped="0" time="14.771187">
+          <testcase name="testRatingConstraints with data set #0" file="tests/Integration/BusinessTest.php" line="234" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="9.363963"/>
+          <testcase name="testRatingConstraints with data set #1" file="tests/Integration/BusinessTest.php" line="234" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="5.407224"/>
+        </testsuite>
+        <testcase name="testUsedVehicleCannotBeChanged" file="tests/Integration/BusinessTest.php" line="242" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="6.913593"/>
+        <testcase name="testDriverCannotCancelAfterDeparture" file="tests/Integration/BusinessTest.php" line="251" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="3" time="7.752373"/>
+        <testcase name="testDuplicateCancellationCannotRefundTwice" file="tests/Integration/BusinessTest.php" line="260" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="4" time="9.618243"/>
+        <testcase name="testGenuinelyCompetingMySqlTransactionsCannotOverbook" file="tests/Integration/BusinessTest.php" line="269" class="App\Tests\Integration\BusinessTest" classname="App.Tests.Integration.BusinessTest" assertions="12" time="26.745693"/>
+      </testsuite>
+      <testsuite name="App\Tests\Unit\RoutePlannerTest" file="tests/Unit/RoutePlannerTest.php" tests="5" assertions="11" errors="0" failures="0" skipped="0" time="0.671092">
+        <testcase name="testVerifiedRouteAndExactPriceSuggestion" file="tests/Unit/RoutePlannerTest.php" line="33" class="App\Tests\Unit\RoutePlannerTest" classname="App.Tests.Unit.RoutePlannerTest" assertions="4" time="0.616974"/>
+        <testcase name="testHttpFailureFallsBackWithExplicitSource" file="tests/Unit/RoutePlannerTest.php" line="43" class="App\Tests\Unit\RoutePlannerTest" classname="App.Tests.Unit.RoutePlannerTest" assertions="3" time="0.052647"/>
+        <testcase name="testMalformedRouteIsNotReportedAsRoadDistance" file="tests/Unit/RoutePlannerTest.php" line="52" class="App\Tests\Unit\RoutePlannerTest" classname="App.Tests.Unit.RoutePlannerTest" assertions="1" time="0.000460"/>
+        <testcase name="testExplicitGeocodeIsCached" file="tests/Unit/RoutePlannerTest.php" line="58" class="App\Tests\Unit\RoutePlannerTest" classname="App.Tests.Unit.RoutePlannerTest" assertions="2" time="0.000493"/>
+        <testcase name="testGeocodeRejectsCoordinatesOutsideMorocco" file="tests/Unit/RoutePlannerTest.php" line="66" class="App\Tests\Unit\RoutePlannerTest" classname="App.Tests.Unit.RoutePlannerTest" assertions="1" time="0.000518"/>
+      </testsuite>
+      <testsuite name="App\Tests\Unit\SeatAvailabilityTest" file="tests/Unit/SeatAvailabilityTest.php" tests="4" assertions="7" errors="0" failures="0" skipped="0" time="0.000797">
+        <testcase name="testSeatsAreReusedAtIntermediateStops" file="tests/Unit/SeatAvailabilityTest.php" line="39" class="App\Tests\Unit\SeatAvailabilityTest" classname="App.Tests.Unit.SeatAvailabilityTest" assertions="2" time="0.000263"/>
+        <testcase name="testOverlappingMultiSeatBookingsUseMinimumCapacity" file="tests/Unit/SeatAvailabilityTest.php" line="47" class="App\Tests\Unit\SeatAvailabilityTest" classname="App.Tests.Unit.SeatAvailabilityTest" assertions="3" time="0.000203"/>
+        <testcase name="testCancelledBookingReleasesCapacity" file="tests/Unit/SeatAvailabilityTest.php" line="57" class="App\Tests\Unit\SeatAvailabilityTest" classname="App.Tests.Unit.SeatAvailabilityTest" assertions="1" time="0.000176"/>
+        <testcase name="testInvalidPortionIsRejected" file="tests/Unit/SeatAvailabilityTest.php" line="65" class="App\Tests\Unit\SeatAvailabilityTest" classname="App.Tests.Unit.SeatAvailabilityTest" assertions="1" time="0.000155"/>
+      </testsuite>
+    </testsuite>
+  </testsuite>
+</testsuites>

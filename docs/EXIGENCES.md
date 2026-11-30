@@ -25,7 +25,7 @@ Sources officielles lues avant le code : README.md, md/00-demarche.md, md/sujet-
 | N4b | OSRM, distance routière, prix suggéré et carte | RoutePlanner multi-étapes, Leaflet | mocks, smoke réseau, bouton réel Chrome | ARCHITECTURE |
 | N4c | Conditions des services gratuits | identification, limite 1,1 s, cache, attribution, pas d’autocomplete | lecture des politiques, tests de repli/cache | ARCHITECTURE |
 | N5a | Docker complet, commande unique | PHP/Apache, MySQL, frontend multi-stage | construction et démarrage, protocole volume neuf | INSTALL, TESTS |
-| N5b | Migrations et démonstration, persistance | entrypoint, app:seed non destructif | base vide et conservation au redémarrage à constater | INSTALL, TESTS |
+| N5b | Migrations et démonstration, persistance | entrypoint, app:seed non destructif | base neuve 5/9/9/2/1, nombres inchangés et secret stable après redémarrage | INSTALL, TESTS |
 | N5c | Installation sur machine propre | projet/volumes Docker neufs isolés sur ce poste | protocole consigné ; aucune machine indépendante revendiquée | TESTS |
 | Q1 | Place revendue après étape ? | Oui, capacité par segment | tests réemploi | DECISIONS |
 | Q2 | Prix d’une portion ? | somme des segments × quantité, centimes figés | tests prix et confirmation | DECISIONS |
@@ -57,4 +57,4 @@ Sources officielles lues avant le code : README.md, md/00-demarche.md, md/sujet-
 | Docker santé et données persistantes | healthcheck TCP authentifié et HTTP, dépendance db healthy, volumes, seed idempotent |
 | Doc exacte et limites, auto-évaluation et entretien | README, TESTS, INSTALL, LIVRAISON, ENTRETIEN ; pas d’audit indépendant prétendu |
 
-Une case liée au déploiement reste à confirmer par le résultat final de son exécution ; elle n’est pas assimilée à un succès sur la seule présence d’un fichier de configuration.
+Le déploiement a été vérifié sur volumes neufs isolés du poste et sur un runner CI neuf pour les tests. La réserve sur la machine physique indépendante est explicite ; les résultats détaillés et échecs corrigés figurent dans TESTS.md.

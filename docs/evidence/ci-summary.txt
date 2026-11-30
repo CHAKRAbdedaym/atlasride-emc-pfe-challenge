@@ -1,0 +1,3 @@
+php	Run python3 bin/check-secrets.py	2026-11-30T22:20:08.7476469Z 364 objets Git textuels inspectés ; 0 détection(s) non résolue(s) ; 1 secret de développement historique retiré et identifié par empreinte.
+php	Run php bin/phpunit	2026-11-30T22:20:15.1276390Z OK (48 tests, 183 assertions)
+php	Run vendor/bin/php-cs-fixer fix --dry-run --diff	2026-11-30T22:20:16.2394966Z Found 0 of 41 files that can be fixed in 0.881 seconds, 74.00 MB memory used

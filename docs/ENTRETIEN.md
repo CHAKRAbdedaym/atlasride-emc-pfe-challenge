@@ -18,7 +18,7 @@ Exemple : A → B → C → D, capacité 3. Une réservation de 3 places A→B l
 
 Une simple vérification suivie d’un INSERT serait vulnérable : deux transactions liraient la même place libre. Chaque opération commence par verrouiller la ligne Trip avec FOR UPDATE. Après acquisition, elle lit les réservations et recalcule la capacité ; elle écrit réservation et paiement dans la même transaction. Une seconde transaction attend puis voit la réservation validée. Les annulations utilisent ce même verrou. La modification du véhicule prend d’abord son verrou, puis celui du trajet si nécessaire.
 
-Ouvrir `tests/Integration/BusinessTest.php`, méthode de concurrence : le parent tient le verrou, démarre deux processus PHP distincts, vérifie qu’ils restent actifs, puis libère le verrou. Résultat attendu : un succès, un refus de capacité ; le temps passé bloqué est contrôlé. Ce n’est pas un test séquentiel ni un mock de dépôt.
+Ouvrir `tests/Integration/BusinessTest.php`, méthode de concurrence : le parent tient le verrou, démarre deux processus PHP distincts, observe leurs deux requêtes FOR UPDATE et leurs connexions distinctes, vérifie qu’ils restent actifs, puis libère le verrou. Résultat attendu : un succès, un refus de capacité ; le temps passé bloqué est contrôlé. Ce n’est pas un test séquentiel ni un mock de dépôt.
 
 ## Justifier les choix
 
