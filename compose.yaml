@@ -15,8 +15,8 @@ services:
       test: ["CMD-SHELL", "mysql --protocol=TCP -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD -e 'SELECT 1' $$MYSQL_DATABASE >/dev/null 2>&1"]
       interval: 5s
       timeout: 5s
-      start_period: 180s
-      retries: 60
+      start_period: 300s
+      retries: 120
   app:
     build:
       context: .
@@ -41,7 +41,8 @@ services:
       test: ['CMD', 'curl', '--fail', 'http://localhost/health']
       interval: 10s
       timeout: 5s
-      retries: 20
+      start_period: 300s
+      retries: 30
   test:
     profiles: ['test']
     build:

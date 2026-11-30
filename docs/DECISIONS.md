@@ -45,3 +45,9 @@ L'adresse email est bornée à 180 caractères par Validator, comme sa colonne S
 ## 2026-11-30 — cohérence du filtre de budget
 
 La relecture de la requête a montré qu'en l'absence de villes saisies, un budget pouvait être comparé à une portion courte alors que la carte affichait le trajet complet. La recherche utilise désormais la première étape si le départ est omis, et la dernière si l'arrivée est omise. Le budget et la date portent ainsi sur la portion réellement affichée. Un test HTTP contrôle le cas sans villes avec budget 70 MAD : seuls les trois trajets complets éligibles des fixtures sont retournés.
+
+## 2026-11-30 — correction du parcours de géocodage après QA Docker
+
+Le navigateur sur Apache a trouvé un 422 : l'action de recherche géographique réutilisait la soumission complète de ville et déclenchait la validation des coordonnées encore vides. Le géocodage est désormais traité comme une recherche explicite protégée par CSRF, suivie d'une redirection 303 vers un formulaire prérempli, sans sauvegarde automatique. Un test avec réponse HTTP simulée vérifie le statut, les coordonnées et l'absence de création en base. Les tests fonctionnels initialisent maintenant leurs fixtures individuellement, avec garde sur le suffixe `_test`.
+
+Le retrait du secret dans `.env.dev` supprime aussi toute affectation vide qui aurait priorité sur `.env.local`. Le chargement effectif du nouveau secret local (64 caractères, valeur non affichée) a été vérifié. Les documents de livraison et captures restent dans le dépôt mais sont exclus de l'image applicative ; l'image n'a pas besoin de ces artefacts.

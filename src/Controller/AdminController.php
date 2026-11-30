@@ -68,6 +68,35 @@ final class AdminController extends AbstractController
 
             return $this->redirectToRoute('admin_list', ['type' => $type]);
         }
+        // Geocoding is a lookup, not submission of the city persistence form.
+        if ($object instanceof City && $r->isMethod('POST') && 'geocode' === $r->request->getString('_action')) {
+            $submitted = $r->request->all('form');
+            if (!$this->isCsrfTokenValid('form', is_string($submitted['_token'] ?? null) ? $submitted['_token'] : '')) {
+                throw $this->createAccessDeniedException('Formulaire expiré.');
+            }
+            $name = is_string($submitted['name'] ?? null) ? mb_substr(trim($submitted['name']), 0, 100) : '';
+            $params = $id ? ['type' => 'cities', 'id' => $id] : [];
+            $params['prefill_name'] = $name;
+            try {
+                $geo = $planner->geocode($name);
+                if ($geo) {
+                    $params['prefill_lat'] = $geo['latitude'];
+                    $params['prefill_lon'] = $geo['longitude'];
+                    $this->addFlash('success', 'Coordonnées Nominatim préremplies. Vérifiez puis enregistrez la ville.');
+                } else {
+                    $this->addFlash('error', 'Géocodage indisponible ou ville introuvable. Vous pouvez saisir les coordonnées manuellement.');
+                }
+            } catch (\DomainException $e) {
+                $this->addFlash('error', $e->getMessage());
+            }
+
+            return $this->redirectToRoute($id ? 'admin_edit' : 'admin_city_new', $params, 303);
+        }
+        if ($object instanceof City && $r->isMethod('GET') && $r->query->has('prefill_name')) {
+            $object->name = $r->query->getString('prefill_name');
+            $object->latitude = $r->query->getString('prefill_lat', $object->latitude);
+            $object->longitude = $r->query->getString('prefill_lon', $object->longitude);
+        }
         $builder = $this->createFormBuilder(null, ['data_class' => null]);
         if ($object instanceof User) {
             $builder->add('name', TextType::class, ['label' => 'Nom', 'data' => $object->name, 'constraints' => [new Assert\Length(min: 2, max: 100)]])->add('email', EmailType::class, ['label' => 'Email', 'data' => $object->email, 'constraints' => [new Assert\Email(), new Assert\NotBlank(), new Assert\Length(max: 180)]])->add('admin', CheckboxType::class, ['label' => 'Administrateur', 'required' => false, 'data' => in_array('ROLE_ADMIN', $object->getRoles(), true)]);
@@ -78,15 +107,7 @@ final class AdminController extends AbstractController
         }
         $form = $builder->getForm();
         $form->handleRequest($r);
-        if ($form->isSubmitted() && 'geocode' === $r->request->getString('_action') && $object instanceof City && $this->isCsrfTokenValid('form', $r->request->all('form')['_token'] ?? '')) {
-            $name = (string) $form->get('name')->getData();
-            $geo = $planner->geocode($name);
-            if ($geo) {
-                $this->addFlash('success', 'Coordonnées Nominatim : '.$geo['latitude'].', '.$geo['longitude'].' — reportez-les dans le formulaire avant enregistrement.');
-            } else {
-                $this->addFlash('error', 'Géocodage indisponible ou ville introuvable. Vous pouvez saisir les coordonnées manuellement.');
-            }
-        } elseif ($form->isSubmitted() && $form->isValid()) {
+        if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
             if ($object instanceof User) {
                 if ($object->id === $this->getUser()->id && !$data['admin']) {

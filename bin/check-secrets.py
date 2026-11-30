@@ -15,6 +15,7 @@ objects = subprocess.check_output(['git', 'rev-list', '--objects', '--all']).spl
 revoked = json.loads(Path("docs/SECRET-SCAN.json").read_text())["revoked_development_config_line_sha256"]
 revoked_count = 0
 failures = []
+current_objects = {line.split()[2] for line in subprocess.check_output(['git', 'ls-tree', '-r', 'HEAD']).splitlines()}
 checked = 0
 for record in objects:
     parts = record.split(b' ', 1)
@@ -27,7 +28,7 @@ for record in objects:
     checked += 1
     for pattern in patterns:
         for match in pattern.finditer(content):
-            if name == b'.env.dev' and hashlib.sha256(match.group(0)).hexdigest() == revoked:
+            if oid not in current_objects and name == b'.env.dev' and hashlib.sha256(match.group(0)).hexdigest() == revoked:
                 revoked_count += 1
             else:
                 failures.append(name.decode(errors='replace'))

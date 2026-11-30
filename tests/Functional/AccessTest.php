@@ -14,18 +14,50 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class AccessTest extends WebTestCase
 {
+    protected function setUp(): void
+    {
+        self::bootKernel();
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        self::assertStringEndsWith('_test', $em->getConnection()->getDatabase());
+        (new ORMPurger($em))->purge();
+        self::getContainer()->get(AppFixtures::class)->load($em);
+        self::ensureKernelShutdown();
+    }
+
     public function testPublicPagesAndAnonymousProtection(): void
     {
         $client = self::createClient();
         $em = self::getContainer()->get(EntityManagerInterface::class);
-        (new ORMPurger($em))->purge();
-        self::getContainer()->get(AppFixtures::class)->load($em);
         foreach (['/', '/trajets', '/trajets?from=1&to=3&max_price=200', '/connexion', '/inscription'] as $url) {
             $client->request('GET', $url);
             self::assertResponseIsSuccessful();
         }
         $client->request('GET', '/dashboard');
         self::assertResponseRedirects('/connexion');
+    }
+
+    public function testGeocodingPrefillsWithoutSavingOrCoordinateValidationErrors(): void
+    {
+        $client = self::createClient();
+        $client->disableReboot();
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $admin = $em->getRepository(User::class)->findOneBy(['email' => 'admin@atlasride.example']);
+        $count = $em->getRepository(\App\Entity\City::class)->count([]);
+        $planner = new \App\Service\RoutePlanner(
+            new \Symfony\Component\HttpClient\MockHttpClient([new \Symfony\Component\HttpClient\Response\MockResponse('[{"lat":"29.6974","lon":"-9.7316"}]')]),
+            new \Symfony\Component\Cache\Adapter\ArrayAdapter(),
+            'https://nominatim.test', 'https://osrm.test', 'AtlasRide-Test', sys_get_temp_dir().'/atlasride-lookup-'.bin2hex(random_bytes(5))
+        );
+        self::getContainer()->set(\App\Service\RoutePlanner::class, $planner);
+        $client->loginUser($admin);
+        $crawler = $client->request('GET', '/admin/cities/new');
+        $client->submit($crawler->selectButton('Rechercher les coordonnées')->form(['form[name]' => 'Tiznit']));
+        self::assertResponseStatusCodeSame(303);
+        $crawler = $client->followRedirect();
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('main', 'Coordonnées Nominatim préremplies');
+        self::assertEquals(29.6974, (float) str_replace(',', '.', $crawler->filter('#form_latitude')->attr('value')));
+        self::assertSame($count, $em->getRepository(\App\Entity\City::class)->count([]));
     }
 
     public function testBudgetWithoutCitiesUsesDisplayedWholeTripPrice(): void
