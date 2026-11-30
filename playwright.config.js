@@ -1,0 +1,2 @@
+const { defineConfig }=require('@playwright/test');
+module.exports=defineConfig({testDir:'./tests/e2e',workers:1,timeout:90000,use:{baseURL:process.env.BASE_URL||'http://127.0.0.1:8000',headless:true,launchOptions:{executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage']},trace:'retain-on-failure'},reporter:[['list'],['html',{open:'never'}]]});

@@ -52,7 +52,7 @@ final class AppFixtures extends Fixture
             $trip->description = ['Départ du centre-ville. Un bagage cabine par personne. Merci d’être à l’heure.', 'Trajet convivial, conduite tranquille. Petit bagage bienvenu.', 'Pause café prévue en chemin. Rendez-vous près de la gare.'][$i % 3];
             $date = (new \DateTimeImmutable('today', new \DateTimeZone('Africa/Casablanca')))->modify(sprintf('%+d days', $days))->setTime($hour,0);
             foreach ($names as $pos => $name) {
-                $stop = new TripStop(); $stop->city = $cities[$name]; $stop->position = $pos; $stop->departsAt = $date->modify('+'.($pos*180).' minutes');
+                $stop = new TripStop(); $stop->city = $cities[$name]; $stop->position = $pos; $stop->departsAt = $date->modify('+'.($pos*180).' minutes')->setTimezone(new \DateTimeZone('UTC'));
                 $stop->priceToNext = $pos < count($names)-1 ? [6500,8500,11000][$pos%3] : 0;
                 $stop->distanceToNext = $pos < count($names)-1 ? [175000,190000,240000][$pos%3] : 0;
                 $trip->addStop($stop);

@@ -1,0 +1,27 @@
+{
+  "name": "atlasride",
+  "version": "1.0.0",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "build": "npx @tailwindcss/cli -i assets/styles.css -o public/assets/styles.css --minify && esbuild assets/app.js --bundle --minify --outdir=public/assets --loader:.png=file",
+    "test:e2e": "playwright test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "AtlasRide — Symfony Twig frontend",
+  "dependencies": {
+    "@hotwired/stimulus": "^3.2.2",
+    "leaflet": "^1.9.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@tailwindcss/cli": "^4.3.5",
+    "esbuild": "^0.28.2",
+    "tailwindcss": "^4.3.5"
+  },
+  "private": true
+}

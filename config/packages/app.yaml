@@ -1,0 +1,11 @@
+framework:
+    default_locale: fr
+    session:
+        cookie_httponly: true
+        cookie_samesite: lax
+        cookie_secure: auto
+    csrf_protection: true
+twig:
+    date:
+        timezone: Africa/Casablanca
+    form_themes: ['form/theme.html.twig']
