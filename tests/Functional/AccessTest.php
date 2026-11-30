@@ -1,9 +1,13 @@
 <?php
 
 declare(strict_types=1);
+
 namespace App\Tests\Functional;
+
 use App\DataFixtures\AppFixtures;
-use App\Entity\{Booking,Trip,User};
+use App\Entity\Booking;
+use App\Entity\Trip;
+use App\Entity\User;
 use Doctrine\Common\DataFixtures\Purger\ORMPurger;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -12,28 +16,79 @@ final class AccessTest extends WebTestCase
 {
     public function testPublicPagesAndAnonymousProtection(): void
     {
-        $client=self::createClient();$em=self::getContainer()->get(EntityManagerInterface::class);(new ORMPurger($em))->purge();self::getContainer()->get(AppFixtures::class)->load($em);
-        foreach(['/','/trajets','/trajets?from=1&to=3&max_price=200','/connexion','/inscription'] as $url) {$client->request('GET',$url);self::assertResponseIsSuccessful();}
-        $client->request('GET','/dashboard');self::assertResponseRedirects('/connexion');
+        $client = self::createClient();
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        (new ORMPurger($em))->purge();
+        self::getContainer()->get(AppFixtures::class)->load($em);
+        foreach (['/', '/trajets', '/trajets?from=1&to=3&max_price=200', '/connexion', '/inscription'] as $url) {
+            $client->request('GET', $url);
+            self::assertResponseIsSuccessful();
+        }
+        $client->request('GET', '/dashboard');
+        self::assertResponseRedirects('/connexion');
     }
+
     public function testObjectAuthorizationAndAdminRole(): void
     {
-        $client=self::createClient();$em=self::getContainer()->get(EntityManagerInterface::class);$u=$em->getRepository(User::class)->findOneBy(['email'=>'mehdi@atlasride.example']);$b=$em->getRepository(Booking::class)->findOneBy([]);$id=$b->id;
-        $client->loginUser($u);$client->request('GET','/booking/'.$id);self::assertResponseStatusCodeSame(403);$client->request('GET','/admin');self::assertResponseStatusCodeSame(403);
-        $em=self::getContainer()->get(EntityManagerInterface::class);$admin=$em->getRepository(User::class)->findOneBy(['email'=>'admin@atlasride.example']);$client->loginUser($admin);
-        foreach(['users','cities','vehicles','trips','bookings','reviews'] as $type) { $client->request('GET','/admin/'.$type);self::assertResponseIsSuccessful(); }
+        $client = self::createClient();
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $u = $em->getRepository(User::class)->findOneBy(['email' => 'mehdi@atlasride.example']);
+        $b = $em->getRepository(Booking::class)->findOneBy([]);
+        $id = $b->id;
+        $client->loginUser($u);
+        $client->request('GET', '/booking/'.$id);
+        self::assertResponseStatusCodeSame(403);
+        $client->request('GET', '/admin');
+        self::assertResponseStatusCodeSame(403);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $admin = $em->getRepository(User::class)->findOneBy(['email' => 'admin@atlasride.example']);
+        $client->loginUser($admin);
+        foreach (['users', 'cities', 'vehicles', 'trips', 'bookings', 'reviews'] as $type) {
+            $client->request('GET', '/admin/'.$type);
+            self::assertResponseIsSuccessful();
+        }
     }
+
     public function testLoginAndBookingWorkflowWithCsrf(): void
     {
-        $client=self::createClient();$crawler=$client->request('GET','/connexion');$client->submit($crawler->selectButton('Se connecter →')->form(['_username'=>'passenger@atlasride.example','_password'=>'AtlasRide-Demo-2026!']));self::assertResponseRedirects();$client->followRedirect();self::assertSelectorExists('h1');
-        $em=self::getContainer()->get(EntityManagerInterface::class);$t=$em->getRepository(Trip::class)->findOneBy(['status'=>'published'],['id'=>'ASC']);$id=$t->id;
-        $crawler=$client->request('GET','/trajets/'.$id);self::assertResponseIsSuccessful();$form=$crawler->selectButton('Réserver et simuler le paiement →')->form();$client->submit($form);self::assertResponseRedirects();$client->followRedirect();self::assertSelectorTextContains('main','Votre place est réservée');
-        $path=$client->getRequest()->getPathInfo();$client->request('POST',$path.'/cancel',['_token'=>'invalid']);self::assertResponseStatusCodeSame(403);
-        $crawler=$client->request('GET',$path);$client->submit($crawler->selectButton('Annuler ma réservation')->form());self::assertResponseRedirects();$client->followRedirect();self::assertSelectorTextContains('main','Remboursé');
+        $client = self::createClient();
+        $crawler = $client->request('GET', '/connexion');
+        $client->submit($crawler->selectButton('Se connecter →')->form(['_username' => 'passenger@atlasride.example', '_password' => 'AtlasRide-Demo-2026!']));
+        self::assertResponseRedirects();
+        $client->followRedirect();
+        self::assertSelectorExists('h1');
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $t = $em->getRepository(Trip::class)->findOneBy(['status' => 'published'], ['id' => 'ASC']);
+        $id = $t->id;
+        $crawler = $client->request('GET', '/trajets/'.$id);
+        self::assertResponseIsSuccessful();
+        $form = $crawler->selectButton('Réserver et simuler le paiement →')->form();
+        $client->submit($form);
+        self::assertResponseRedirects();
+        $client->followRedirect();
+        self::assertSelectorTextContains('main', 'Votre place est réservée');
+        $path = $client->getRequest()->getPathInfo();
+        $client->request('POST', $path.'/cancel', ['_token' => 'invalid']);
+        self::assertResponseStatusCodeSame(403);
+        $crawler = $client->request('GET', $path);
+        $client->submit($crawler->selectButton('Annuler ma réservation')->form());
+        self::assertResponseRedirects();
+        $client->followRedirect();
+        self::assertSelectorTextContains('main', 'Remboursé');
     }
+
     public function testRegistrationValidationAndProfile(): void
     {
-        $client=self::createClient();$c=$client->request('GET','/inscription');$client->submit($c->selectButton('Créer mon compte →')->form(['registration[name]'=>'Nouveau Membre','registration[email]'=>'new@atlasride.example','registration[plainPassword]'=>'password-long-demo']));self::assertResponseRedirects('/connexion');
-        $em=self::getContainer()->get(EntityManagerInterface::class);$u=$em->getRepository(User::class)->findOneBy(['email'=>'new@atlasride.example']);self::assertNotSame('password-long-demo',$u->password);$client->loginUser($u);$c=$client->request('GET','/profile/edit');$client->submit($c->selectButton('Enregistrer →')->form(['form[name]'=>'Nouveau Nom']));self::assertResponseRedirects('/dashboard');
+        $client = self::createClient();
+        $c = $client->request('GET', '/inscription');
+        $client->submit($c->selectButton('Créer mon compte →')->form(['registration[name]' => 'Nouveau Membre', 'registration[email]' => 'new@atlasride.example', 'registration[plainPassword]' => 'password-long-demo']));
+        self::assertResponseRedirects('/connexion');
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $u = $em->getRepository(User::class)->findOneBy(['email' => 'new@atlasride.example']);
+        self::assertNotSame('password-long-demo', $u->password);
+        $client->loginUser($u);
+        $c = $client->request('GET', '/profile/edit');
+        $client->submit($c->selectButton('Enregistrer →')->form(['form[name]' => 'Nouveau Nom']));
+        self::assertResponseRedirects('/dashboard');
     }
 }

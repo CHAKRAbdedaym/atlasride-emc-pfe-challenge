@@ -32,3 +32,13 @@ stateDiagram-v2
 Trajet : published → cancelled avant départ ; published → completed après arrivée. Une réservation déjà créée fige durablement la structure du trajet. Paiement : paid → refunded seulement lors de l'annulation ; aucun prestataire ni donnée de carte.
 
 Les fixtures sont fictives et initialisées seulement sur une base vide. La commande explicite doctrine:fixtures:load est destructive et réservée aux tests/démonstrations. app:seed ne purge rien.
+
+## API et ressources cartographiques
+
+`RoutePlanner` utilise HttpClient et un cache filesystem persistant (30 jours pour les succès, 60 secondes pour les échecs). Une recherche de ville est déclenchée explicitement dans l'administration, limitée au Maroc ; aucune autocomplétion ni transmission d'adresse personnelle. L'URL et le User-Agent sont configurables. Un verrou filesystem partagé entre les processus PHP et un horodatage imposent au moins 1,1 seconde entre appels d'un même service ; le verrou est conservé pendant la requête. Cette stratégie correspond à l'unique instance applicative du déploiement. Plusieurs instances exigeraient un limiteur distribué ou des services auto-hébergés.
+
+Délais : 5 secondes d'inactivité, 8 secondes au maximum ; pas de redirections. Les structures JSON, coordonnées, géométries, distances et durées sont vérifiées. En cas d'échec, le trajet peut être créé avec estimation géographique Haversine × 1,3, clairement marquée `estimate`, sans géométrie routière. Les fixtures restent elles aussi marquées comme estimations ; aucune donnée approximative n'est présentée comme une route vérifiée.
+
+OSRM fournit une géométrie GeoJSON et une distance par segment. Suggestion : distance en mètres × 0,045 centime, soit 0,45 MAD/km ; le conducteur conserve le choix du prix. Leaflet et Stimulus sont compilés localement. Le fond de carte utilise les tuiles OSM, avec attribution, chargement normal à la demande et sans préchargement hors ligne. Les marqueurs et routes restent affichables même si le fond de carte échoue.
+
+Politiques consultées le 30/11/2026 : [Nominatim](https://operations.osmfoundation.org/policies/nominatim/), [serveur OSRM FOSSGIS](https://routing.openstreetmap.de/about.html), [tuiles OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/). Les services publics conviennent à cette démonstration modérée ; une exploitation à fort trafic nécessite d'autres fournisseurs ou un hébergement dédié.

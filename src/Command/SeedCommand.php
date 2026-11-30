@@ -15,17 +15,23 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand(name: 'app:seed', description: 'Initialise une base vide sans écraser les données existantes.')]
 final class SeedCommand extends Command
 {
-    public function __construct(private EntityManagerInterface $em, private AppFixtures $fixtures) { parent::__construct(); }
+    public function __construct(private EntityManagerInterface $em, private AppFixtures $fixtures)
+    {
+        parent::__construct();
+    }
+
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $this->em->wrapInTransaction(function () use ($output) {
             if ($this->em->getRepository(User::class)->count([]) > 0) {
                 $output->writeln('Base existante : aucune donnée modifiée.');
+
                 return;
             }
             $this->fixtures->load($this->em);
             $output->writeln('Démonstration initialisée (données fictives).');
         });
+
         return Command::SUCCESS;
     }
 }

@@ -11,7 +11,9 @@ use Doctrine\ORM\EntityManagerInterface;
 /** Every write affecting a trip or its bookings must acquire this parent lock first. */
 final class TripTransaction
 {
-    public function __construct(private EntityManagerInterface $em) {}
+    public function __construct(private EntityManagerInterface $em)
+    {
+    }
 
     public function run(int $tripId, callable $operation): mixed
     {
@@ -22,6 +24,7 @@ final class TripTransaction
             }
             // Refresh entities already managed by controllers, under the acquired lock.
             $this->em->refresh($trip, LockMode::PESSIMISTIC_WRITE);
+
             return $operation($trip);
         });
     }

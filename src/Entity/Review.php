@@ -27,5 +27,9 @@ class Review
     public string $comment = '';
     #[ORM\Column(type: 'datetime_immutable')]
     public \DateTimeImmutable $createdAt;
-    public function __construct() { $this->createdAt = new \DateTimeImmutable(); }
+
+    public function __construct()
+    {
+        $this->createdAt = new \DateTimeImmutable();
+    }
 }

@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace App\Service;
 
-use App\Entity\{Booking, Review, Trip, User};
+use App\Entity\Booking;
+use App\Entity\Review;
+use App\Entity\Trip;
+use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 
 final class ReviewService
 {
-    public function __construct(private EntityManagerInterface $em, private TripTransaction $transactions) {}
+    public function __construct(private EntityManagerInterface $em, private TripTransaction $transactions)
+    {
+    }
 
     public function submit(int $bookingId, User $author, int $rating, string $comment): Review
     {
@@ -17,10 +22,11 @@ final class ReviewService
         if (!$tripId) {
             throw new \DomainException('Réservation introuvable.');
         }
+
         return $this->transactions->run((int) $tripId, function (Trip $trip) use ($bookingId, $author, $rating, $comment) {
             $booking = $this->em->find(Booking::class, $bookingId);
             $this->em->refresh($booking);
-            if ($trip->status !== 'completed' || $booking->status !== 'completed' || $trip->arrival() > new \DateTimeImmutable()) {
+            if ('completed' !== $trip->status || 'completed' !== $booking->status || $trip->arrival() > new \DateTimeImmutable()) {
                 throw new \DomainException('Un avis nécessite une réservation et un trajet terminés.');
             }
             if ($author->id !== $booking->passenger->id && $author->id !== $trip->driver->id) {
@@ -40,6 +46,7 @@ final class ReviewService
             $review->rating = $rating;
             $review->comment = trim($comment);
             $this->em->persist($review);
+
             return $review;
         });
     }

@@ -32,5 +32,9 @@ class Booking
     public \DateTimeImmutable $createdAt;
     #[ORM\OneToOne(mappedBy: 'booking', targetEntity: Payment::class, cascade: ['persist'])]
     public ?Payment $payment = null;
-    public function __construct() { $this->createdAt = new \DateTimeImmutable(); }
+
+    public function __construct()
+    {
+        $this->createdAt = new \DateTimeImmutable();
+    }
 }

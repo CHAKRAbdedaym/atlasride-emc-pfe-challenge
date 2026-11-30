@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
 class Payment
@@ -20,5 +19,9 @@ class Payment
     public string $status = 'paid';
     #[ORM\Column(length: 36, unique: true)]
     public string $reference;
-    public function __construct() { $this->reference = bin2hex(random_bytes(16)); }
+
+    public function __construct()
+    {
+        $this->reference = bin2hex(random_bytes(16));
+    }
 }

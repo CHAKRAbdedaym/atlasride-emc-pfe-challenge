@@ -4,25 +4,28 @@ declare(strict_types=1);
 
 namespace App\Service;
 
-use App\Entity\{Booking, Trip};
+use App\Entity\Booking;
+use App\Entity\Trip;
 
 final class SeatAvailability
 {
     /** Half-open intervals allow reuse of a seat at an intermediate stop.
      * @param iterable<Booking> $bookings
+     *
      * @return array<int,int> segment position => remaining seats
      */
     public function segments(Trip $trip, iterable $bookings): array
     {
         $remaining = array_fill(0, max(0, $trip->stops->count() - 1), $trip->seats);
         foreach ($bookings as $booking) {
-            if ($booking->status !== 'confirmed') {
+            if ('confirmed' !== $booking->status) {
                 continue;
             }
             for ($i = $booking->departureStop->position; $i < $booking->arrivalStop->position; ++$i) {
                 $remaining[$i] -= $booking->quantity;
             }
         }
+
         return $remaining;
     }
 
@@ -31,6 +34,7 @@ final class SeatAvailability
         if ($from < 0 || $to <= $from || $to >= $trip->stops->count()) {
             throw new \DomainException('Choisissez deux étapes dans le bon ordre.');
         }
+
         return min(array_slice($this->segments($trip, $bookings), $from, $to - $from));
     }
 
@@ -43,6 +47,7 @@ final class SeatAvailability
                 $sum += $stop->priceToNext;
             }
         }
+
         return $sum * $quantity;
     }
 }

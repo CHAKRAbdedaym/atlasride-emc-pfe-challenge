@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
-use Doctrine\Common\Collections\Collection;
-use Doctrine\Common\Collections\ArrayCollection;
 
 #[ORM\Entity]
 #[ORM\Index(name: 'trip_status', columns: ['status'])]
@@ -36,9 +36,30 @@ class Trip
     public string $routeSource = 'estimate';
     #[ORM\Column]
     public int $durationSeconds = 0;
-    public function __construct() { $this->stops = new ArrayCollection(); }
-    public function addStop(TripStop $stop): void { $stop->trip = $this; $this->stops->add($stop); }
-    public function departure(): \DateTimeImmutable { return $this->stops->first()->departsAt; }
-    public function arrival(): \DateTimeImmutable { return $this->stops->last()->departsAt; }
-    public function totalPrice(): int { return array_sum($this->stops->map(fn(TripStop $s) => $s->priceToNext)->toArray()); }
+
+    public function __construct()
+    {
+        $this->stops = new ArrayCollection();
+    }
+
+    public function addStop(TripStop $stop): void
+    {
+        $stop->trip = $this;
+        $this->stops->add($stop);
+    }
+
+    public function departure(): \DateTimeImmutable
+    {
+        return $this->stops->first()->departsAt;
+    }
+
+    public function arrival(): \DateTimeImmutable
+    {
+        return $this->stops->last()->departsAt;
+    }
+
+    public function totalPrice(): int
+    {
+        return array_sum($this->stops->map(fn (TripStop $s) => $s->priceToNext)->toArray());
+    }
 }

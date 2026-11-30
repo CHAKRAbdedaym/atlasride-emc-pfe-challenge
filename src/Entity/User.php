@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Component\Validator\Constraints as Assert;
-use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
@@ -24,8 +24,23 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public string $password = '';
     #[ORM\Column(type: 'json')]
     public array $roles = [];
-    public function getUserIdentifier(): string { return $this->email; }
-    public function getPassword(): string { return $this->password; }
-    public function getRoles(): array { return array_unique([...$this->roles, 'ROLE_USER']); }
-    public function eraseCredentials(): void {}
+
+    public function getUserIdentifier(): string
+    {
+        return $this->email;
+    }
+
+    public function getPassword(): string
+    {
+        return $this->password;
+    }
+
+    public function getRoles(): array
+    {
+        return array_unique([...$this->roles, 'ROLE_USER']);
+    }
+
+    public function eraseCredentials(): void
+    {
+    }
 }
