@@ -1,0 +1,44 @@
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+      MYSQL_DATABASE: atlasride
+      MYSQL_USER: atlasride
+      MYSQL_PASSWORD: ${DB_PASSWORD:-local-demo-only}
+    ports:
+      - '127.0.0.1:${DB_PORT:-33079}:3306'
+    volumes:
+      - database:/var/lib/mysql
+      - ./docker/test-database.sql:/docker-entrypoint-initdb.d/test-database.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysql --protocol=TCP -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD -e 'SELECT 1' $$MYSQL_DATABASE >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  app:
+    build: .
+    ports:
+      - '${APP_PORT:-8080}:80'
+    environment:
+      APP_ENV: prod
+      APP_DEBUG: '0'
+      APP_SECRET: ${APP_SECRET:-}
+      DATABASE_URL: 'mysql://atlasride:${DB_PASSWORD:-local-demo-only}@db:3306/atlasride?serverVersion=8.0.44&charset=utf8mb4'
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-AtlasRide-Demo-2026!}
+      NOMINATIM_URL: ${NOMINATIM_URL:-https://nominatim.openstreetmap.org}
+      OSRM_URL: ${OSRM_URL:-https://routing.openstreetmap.de/routed-car}
+      API_USER_AGENT: 'AtlasRide/1.0 (+https://github.com/CHAKRAbdedaym/atlasride-emc-pfe-challenge)'
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - runtime:/var/www/html/var
+    healthcheck:
+      test: ['CMD', 'curl', '--fail', 'http://localhost/health']
+      interval: 10s
+      timeout: 5s
+      retries: 20
+volumes:
+  database:
+  runtime:
