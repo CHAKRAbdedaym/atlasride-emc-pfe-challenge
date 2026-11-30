@@ -279,17 +279,40 @@ final class BusinessTest extends KernelTestCase
         $processes = [];
         try {
             for ($i = 0; $i < 2; ++$i) {
-                $args = [PHP_BINARY, dirname(__DIR__).'/Support/reserve-worker.php', (string) $t->id, (string) $this->user($i ? 'mehdi' : 'amina')->id, (string) $t->stops->get(1)->id, (string) $t->stops->get(3)->id, $dir.'/'.$i];
+                $args = [PHP_BINARY, dirname(__DIR__).'/Support/reserve-worker.php', (string) $t->id, (string) $this->user($i ? 'mehdi' : 'amina')->id, (string) $t->stops->get(1)->id, (string) $t->stops->get(3)->id, $dir.'/'.$i, self::$kernel->isDebug() ? '1' : '0'];
                 $pipes = [];
                 $proc = proc_open($args, [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, dirname(__DIR__, 2));
                 $processes[] = [$proc, $pipes];
             }
-            $deadline = microtime(true) + 15;
-            while ((!file_exists($dir.'/0') || !file_exists($dir.'/1')) && microtime(true) < $deadline) {
+            $deadline = microtime(true) + 60;
+            $ready = static fn () => is_file($dir.'/0') && is_file($dir.'/1') && (int) file_get_contents($dir.'/0') > 0 && (int) file_get_contents($dir.'/1') > 0;
+            while (!$ready() && microtime(true) < $deadline) {
+                foreach ($processes as [$proc, $pipes]) {
+                    if (!proc_get_status($proc)['running']) {
+                        self::fail('Worker bootstrap failed: '.stream_get_contents($pipes[2]));
+                    }
+                }
+                clearstatcache();
                 usleep(20000);
             }
             self::assertFileExists($dir.'/0');
             self::assertFileExists($dir.'/1');
+            $connectionIds = [(int) file_get_contents($dir.'/0'), (int) file_get_contents($dir.'/1')];
+            self::assertCount(2, array_unique($connectionIds), 'Workers must own distinct MySQL connections.');
+            $deadline = microtime(true) + 30;
+            $blockedIds = [];
+            do {
+                $blockedIds = [];
+                foreach ($conn->fetchAllAssociative('SHOW FULL PROCESSLIST') as $row) {
+                    if (in_array((int) $row['Id'], $connectionIds, true) && preg_match('/FOR\\s+UPDATE/i', $row['Info'] ?? '')) {
+                        $blockedIds[] = (int) $row['Id'];
+                    }
+                }
+                if (count($blockedIds) < 2) {
+                    usleep(20000);
+                }
+            } while (count($blockedIds) < 2 && microtime(true) < $deadline);
+            self::assertCount(2, $blockedIds, 'Observe both real SELECT FOR UPDATE statements while the parent still owns the row lock.');
             usleep(300000);
             foreach ($processes as [$proc]) {
                 self::assertTrue(proc_get_status($proc)['running'], 'Both independent workers must be blocked by the parent transaction.');
@@ -312,6 +335,19 @@ final class BusinessTest extends KernelTestCase
             self::assertSame(['capacity_rejected', 'confirmed'], $results);
             self::assertSame(1, (int) $conn->fetchOne("SELECT SUM(quantity) FROM booking WHERE trip_id=? AND status='confirmed' AND departure_stop_id=?", [$t->id, $t->stops->get(1)->id]));
         } finally {
+            foreach ($processes as [$proc, $pipes]) {
+                if (is_resource($proc)) {
+                    if (proc_get_status($proc)['running']) {
+                        proc_terminate($proc);
+                    }
+                    foreach ($pipes as $pipe) {
+                        if (is_resource($pipe)) {
+                            fclose($pipe);
+                        }
+                    }
+                    proc_close($proc);
+                }
+            }
             if ($conn->isTransactionActive()) {
                 $conn->rollBack();
             }

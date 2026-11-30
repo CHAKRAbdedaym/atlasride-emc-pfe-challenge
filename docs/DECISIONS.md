@@ -55,3 +55,9 @@ Le retrait du secret dans `.env.dev` supprime aussi toute affectation vide qui a
 ## 2026-11-30 — saisies numériques vides et gestion des étapes
 
 Des contraintes NotNull explicites complètent les bornes numériques des formulaires, notamment coordonnées de ville et note d'avis : une saisie vide doit produire une erreur de validation et jamais une erreur de type ou SQL. Deux scénarios HTTP négatifs l'attestent. Le contrôleur Stimulus des étapes désactive le retrait au minimum de deux et l'ajout au maximum de huit, préremplit le prix final à zéro et choisit son prochain index à partir des noms réels des champs, y compris après une suppression suivie d'une validation échouée.
+
+## 2026-11-30 — rendre la preuve de concurrence observable et robuste
+
+Le dernier passage Docker a dépassé la barrière de démarrage de 15 secondes. Le worker forçait debug=true alors que le conteneur définit APP_DEBUG=0, ce qui pouvait déclencher une compilation froide distincte. Le mode du parent est désormais transmis explicitement au worker ; démarrage borné à 60 secondes, erreurs des processus collectées et nettoyage assuré même en échec.
+
+Le test contrôle maintenant deux identifiants MySQL distincts et observe simultanément leurs requêtes FOR UPDATE dans SHOW FULL PROCESSLIST avant de libérer le verrou parent. Un premier essai d'observation utilisait SHOW PROCESSLIST, qui tronque les requêtes à 100 caractères : le suffixe de verrouillage était invisible. FULL corrige cette erreur, conformément à la [documentation MySQL](https://dev.mysql.com/doc/refman/8.0/en/show-processlist.html). Aucun privilège PROCESS supplémentaire n'est nécessaire pour observer les connexions du même compte. Le test ciblé renforcé a réussi avec 14 assertions.
